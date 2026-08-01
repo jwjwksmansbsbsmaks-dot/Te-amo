@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Para Ti ♡</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Playfair+Display:wght@500;700&family=Dancing+Script:wght@600&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Cormorant Garamond', serif;
+    background: #1a0a12;
+    color: #fff;
+    overflow: hidden;
+    height: 100dvh;
+    width: 100vw;
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease, transform 0.9s ease;
+    transform: translateY(30px);
+  }
+
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+
+  .music-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 999;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .music-btn:active {
+    transform: scale(0.92);
+  }
+
+  .music-btn.playing {
+    background: rgba(232,180,184,0.3);
+    border-color: rgba(232,180,184,0.5);
+  }
+
+  /* ========== CARTA ========== */
+  #letter-screen {
+    background: linear-gradient(160deg, #2a1018 0%, #1a0a12 50%, #0f0610 100%);
+    padding: 20px 16px;
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .paper {
+    background: linear-gradient(145deg, #fdf6f0, #f8ebe3);
+    color: #3a2a2a;
+    width: 100%;
+    max-width: 380px;
+    border-radius: 12px;
+    padding: 28px 24px 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 30px rgba(255,200,180,0.15);
+    position: relative;
+    margin: 10px auto 20px;
+  }
+
+  .paper::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, #e8b4b8, #d4a5a5, #e8b4b8);
+    border-radius: 12px 12px 0 0;
+  }
+
+  .letter-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 16px;
+    color: #8b3a4a;
+  }
+
+  #typewriter {
+    font-size: 1.12rem;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    margin-bottom: 24px;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: #8b3a4a;
+    margin-left: 2px;
+    animation: blink 0.8s infinite;
+    vertical-align: text-bottom;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .photo-frame {
+    width: 100%;
+    aspect-ratio: 4/3;
+    border: 6px solid #e8d5d0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f5e6e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.08);
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #a07a7a;
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 20px;
+    background: #f5e6e0;
+  }
+
+  .photo-placeholder span {
+    font-size: 2.2rem;
+    margin-bottom: 8px;
+  }
+
+  .hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0;
+    animation: floatHeart 7s ease-in infinite;
+  }
+
+  @keyframes floatHeart {
+    0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+    15% { opacity: 0.6; }
+    100% { transform: translateY(-15vh) scale(1.1); opacity: 0; }
+  }
+
+  .continue-btn {
+    margin: 10px auto 40px;
+    background: linear-gradient(135deg, #c45c6a, #a83c4c);
+    color: white;
+    border: none;
+    padding: 14px 36px;
+    border-radius: 50px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    box-shadow: 0 8px 25px rgba(168,60,76,0.4);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.5s ease;
+    cursor: pointer;
+    display: block;
+  }
+
+  .continue-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .continue-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* ========== GALERÍA ========== */
+  #gallery-screen {
+    background: #12080e;
+  }
+
+  .gallery-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 28px;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.92);
+    transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .slide-number {
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    opacity: 0.5;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .reason-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 18px;
+    line-height: 1.3;
+    color: #f8d7da;
+  }
+
+  .reason-text {
+    font-size: 1.15rem;
+    line-height: 1.7;
+    max-width: 320px;
+    opacity: 0.9;
+  }
+
+  .gallery-nav {
+    position: absolute;
+    bottom: 40px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transition: all 0.3s;
+  }
+
+  .dot.active {
+    background: #e8b4b8;
+    width: 22px;
+    border-radius: 10px;
+  }
+
+  .next-gallery {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .next-gallery.show {
+    opacity: 1;
+  }
+
+  /* ========== JUEGO + CANCIONES ========== */
+  #game-screen {
+    background: linear-gradient(180deg, #1a0a14 0%, #0d0510 100%);
+    padding: 24px 20px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+  }
+
+  .game-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.2rem;
+    text-align: center;
+    margin: 20px 0 8px;
+    color: #f5c6cb;
+  }
+
+  .game-subtitle {
+    text-align: center;
+    opacity: 0.7;
+    margin-bottom: 30px;
+    font-size: 1rem;
+  }
+
+  .card {
+    background: linear-gradient(145deg, #2a1520, #1e0f18);
+    border: 1px solid rgba(232,180,184,0.25);
+    border-radius: 20px;
+    padding: 26px 22px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    margin: 0 auto 20px;
+  }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+    color: #f8d7da;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    padding: 15px 18px;
+    border-radius: 14px;
+    font-size: 1.08rem;
+    font-family: 'Cormorant Garamond', serif;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+
+  .option-btn:active {
+    background: rgba(232,180,184,0.28);
+    transform: scale(0.97);
+  }
+
+  .songs-section {
+    display: none;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+    animation: fadeUp 0.7s ease;
+  }
+
+  .songs-section.show {
+    display: block;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .songs-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.9rem;
+    text-align: center;
+    color: #f5c6cb;
+    margin-bottom: 6px;
+  }
+
+  .songs-subtitle {
+    text-align: center;
+    opacity: 0.65;
+    margin-bottom: 22px;
+    font-size: 0.95rem;
+  }
+
+  .song-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: background 0.2s;
+  }
+
+  .song-card:active {
+    background: rgba(232,180,184,0.15);
+  }
+
+  .song-icon {
+    font-size: 1.6rem;
+    width: 42px;
+    height: 42px;
+    background: rgba(232,180,184,0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .song-info {
+    flex: 1;
+    text-align: left;
+  }
+
+  .song-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #f8d7da;
+  }
+
+  .song-artist {
+    font-size: 0.9rem;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  .back-btn {
+    display: block;
+    margin: 24px auto 40px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.8);
+    padding: 11px 28px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+
+  .final-message {
+    display: none;
+    text-align: center;
+    padding: 20px 10px 50px;
+  }
+
+  .final-message.show {
+    display: block;
+    animation: fadeUp 1s ease;
+  }
+
+  .final-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.6rem;
+    color: #f5c6cb;
+    margin-bottom: 18px;
+  }
+
+  .final-text {
+    font-size: 1.2rem;
+    line-height: 1.8;
+    max-width: 320px;
+    margin: 0 auto 28px;
+  }
+
+  .big-heart {
+    font-size: 4rem;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUDIO: busca el archivo HH.mp3 -->
+<audio id="bg-music" loop preload="auto">
+  <source src="HH.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" id="music-btn" onclick="toggleMusic()">♪</button>
+
+<!-- ========== PANTALLA 1: CARTA ========== -->
+<div id="letter-screen" class="screen active">
+  <div class="hearts" id="hearts"></div>
+
+  <div class="paper">
+    <div class="letter-title">Para ti, mi amor</div>
+    <div id="typewriter"></div>
+
+    <!-- IMAGEN: busca el archivo 1.jpg -->
+    <div class="photo-frame">
+      <img src="1.jpg" alt="Nosotros" id="couple-photo" onerror="this.style.display='none'">
+      <div class="photo-placeholder" id="photo-placeholder">
+        <span>♡</span>
+        Aquí va nuestra foto<br>
+        <small style="opacity:0.7;margin-top:6px;display:block">(archivo: 1.jpg)</small>
+      </div>
+    </div>
+  </div>
+
+  <button class="continue-btn" id="to-gallery">Continuar ♡</button>
+</div>
+
+<!-- ========== PANTALLA 2: GALERÍA ========== -->
+<div id="gallery-screen" class="screen">
+  <div class="gallery-container" id="gallery"></div>
+  <div class="gallery-nav" id="dots"></div>
+  <button class="next-gallery" id="to-game">Ir al juego →</button>
+</div>
+
+<!-- ========== PANTALLA 3: JUEGO + CANCIONES ========== -->
+<div id="game-screen" class="screen">
+  <div id="game-content">
+    <div class="game-title">El Juego del Amor</div>
+    <div class="game-subtitle">Elige con el corazón…</div>
+    <div class="card" id="game-card"></div>
+  </div>
+
+  <!-- SECCIÓN 1 -->
+  <div class="songs-section" id="songs-1">
+    <div class="songs-title">Canciones para nosotros</div>
+    <div class="songs-subtitle">Las que más me recuerdan a ti</div>
+
+    <div class="song-card" onclick="openSong('Termonuclear Humbe')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">Termonuclear</div>
+        <div class="song-artist">Humbe</div>
+      </div>
+    </div>
+
+    <div class="song-card" onclick="openSong('Te Amo Franco de Vita')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">Te Amo</div>
+        <div class="song-artist">Franco de Vita</div>
+      </div>
+    </div>
+
+    <div class="song-card" onclick="openSong('Hipnotízame Fobia')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">Hipnotízame</div>
+        <div class="song-artist">Fobia</div>
+      </div>
+    </div>
+
+    <button class="back-btn" onclick="backToGame()">← Volver</button>
+  </div>
+
+  <!-- SECCIÓN 2 -->
+  <div class="songs-section" id="songs-2">
+    <div class="songs-title">Canciones suaves</div>
+    <div class="songs-subtitle">Para cuando solo quiero abrazarte</div>
+
+    <div class="song-card" onclick="openSong('I Really Want to Stay at Your House Rosa Walton')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">I Really Want to Stay at Your House</div>
+        <div class="song-artist">Rosa Walton & Hallie Coggins</div>
+      </div>
+    </div>
+
+    <div class="song-card" onclick="openSong('Tek It Cafuné')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">Tek It</div>
+        <div class="song-artist">Cafuné</div>
+      </div>
+    </div>
+
+    <div class="song-card" onclick="openSong('Y al final Bunbury')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">...Y al final</div>
+        <div class="song-artist">Bunbury</div>
+      </div>
+    </div>
+
+    <button class="back-btn" onclick="backToGame()">← Volver</button>
+  </div>
+
+  <!-- SECCIÓN 3 -->
+  <div class="songs-section" id="songs-3">
+    <div class="songs-title">Canciones intensas</div>
+    <div class="songs-subtitle">Cuando el corazón late más fuerte</div>
+
+    <div class="song-card" onclick="openSong('El Beso Del Payaso Enjambre')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">El Beso Del Payaso</div>
+        <div class="song-artist">Enjambre</div>
+      </div>
+    </div>
+
+    <div class="song-card" onclick="openSong('There\'s Something Happening Jack Stauber')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">There's Something Happening</div>
+        <div class="song-artist">Jack Stauber</div>
+      </div>
+    </div>
+
+    <div class="song-card" onclick="openSong('Just disappear Takayan')">
+      <div class="song-icon">🎵</div>
+      <div class="song-info">
+        <div class="song-name">Just disappear</div>
+        <div class="song-artist">Takayan</div>
+      </div>
+    </div>
+
+    <button class="back-btn" onclick="backToGame()">← Volver</button>
+  </div>
+
+  <div class="final-message" id="final">
+    <div class="final-title">Te amo</div>
+    <div class="final-text">
+      No hay opción incorrecta cuando se trata de nosotros.<br><br>
+      Eres mi lugar favorito en el mundo,<br>
+      mi paz, mi risa y mi hogar.<br><br>
+      Gracias por existir.
+    </div>
+    <div class="big-heart">♡</div>
+  </div>
+</div>
+
+<script>
+  const music = document.getElementById('bg-music');
+  const musicBtn = document.getElementById('music-btn');
+  let isPlaying = false;
+
+  function toggleMusic() {
+    if (isPlaying) {
+      music.pause();
+      musicBtn.classList.remove('playing');
+      musicBtn.textContent = '♪';
+    } else {
+      music.play().then(() => {
+        musicBtn.classList.add('playing');
+        musicBtn.textContent = '❚❚';
+      }).catch(() => {
+        alert('No se pudo reproducir. Asegúrate de que el archivo "HH.mp3" esté en la misma carpeta.');
+      });
+    }
+    isPlaying = !isPlaying;
+  }
+
+  document.body.addEventListener('click', () => {
+    if (!isPlaying) {
+      music.play().then(() => {
+        isPlaying = true;
+        musicBtn.classList.add('playing');
+        musicBtn.textContent = '❚❚';
+      }).catch(() => {});
+    }
+  }, { once: true });
+
+  const letterText = `Mi amor,
+
+Hay días en los que el mundo se siente pesado… y entonces pienso en ti y todo se vuelve más ligero.
+
+Me encanta la forma en que tus ojos brillan cuando hablas de algo que te apasiona. Me encanta tu risa, esa que me contagia incluso en los peores días. Me encanta cómo me haces sentir seguro de ser exactamente quien soy.
+
+No sé en qué momento te convertiste en mi persona favorita, pero sí sé que no quiero que eso cambie nunca.
+
+Gracias por cada abrazo, por cada mensaje, por cada “estoy aquí”.
+
+Te elijo hoy, mañana y todos los días que vengan.
+
+Con todo mi corazón,`;
+
+  const reasons = [
+    { title: "Tu sonrisa", text: "Es la única cosa capaz de arreglar cualquier día malo. Cuando sonríes, el mundo se pone más bonito." },
+    { title: "Tu forma de cuidarme", text: "Aun en las cosas pequeñas… un mensaje, una pregunta, un gesto. Siempre siento que estoy en buenas manos." },
+    { title: "Cómo me haces reír", text: "Contigo hasta los silencios son cómodos, pero tus ocurrencias me sacan las mejores carcajadas." },
+    { title: "Tu sinceridad", text: "Amo que pueda confiar en ti completamente. Construimos algo real, sin máscaras." },
+    { title: "Los momentos simples", text: "No necesito grandes planes. Estar contigo haciendo nada se siente como todo." },
+    { title: "El futuro", text: "Cuando pienso en los años que vienen, solo quiero que estés ahí… a mi lado." }
+  ];
+
+  const typewriterEl = document.getElementById('typewriter');
+  const toGalleryBtn = document.getElementById('to-gallery');
+  const heartsContainer = document.getElementById('hearts');
+
+  function createHearts() {
+    for (let i = 0; i < 14; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '♡';
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.animationDelay = Math.random() * 6 + 's';
+      heart.style.fontSize = (14 + Math.random() * 16) + 'px';
+      heart.style.color = `hsla(${340 + Math.random()*20}, 70%, 70%, 0.55)`;
+      heartsContainer.appendChild(heart);
+    }
+  }
+  createHearts();
+
+  let i = 0;
+  function typeWriter() {
+    if (i < letterText.length) {
+      typewriterEl.innerHTML = letterText.substring(0, i + 1) + '<span class="cursor"></span>';
+      i++;
+      const paper = document.querySelector('.paper');
+      paper.scrollTop = paper.scrollHeight;
+      setTimeout(typeWriter, 28 + Math.random() * 22);
+    } else {
+      typewriterEl.innerHTML = letterText;
+      setTimeout(() => toGalleryBtn.classList.add('show'), 700);
+    }
+  }
+  setTimeout(typeWriter, 700);
+
+  const img = document.getElementById('couple-photo');
+  img.onload = () => {
+    document.getElementById('photo-placeholder').style.display = 'none';
+  };
+
+  toGalleryBtn.addEventListener('click', () => {
+    document.getElementById('letter-screen').classList.remove('active');
+    document.getElementById('gallery-screen').classList.add('active');
+    buildGallery();
+  });
+
+  let currentSlide = 0;
+
+  function buildGallery() {
+    const gallery = document.getElementById('gallery');
+    const dots = document.getElementById('dots');
+    gallery.innerHTML = '';
+    dots.innerHTML = '';
+
+    reasons.forEach((r, idx) => {
+      const slide = document.createElement('div');
+      slide.className = 'slide' + (idx === 0 ? ' active' : '');
+      slide.innerHTML = `
+        <div class="slide-number">Razón ${idx + 1} de ${reasons.length}</div>
+        <div class="reason-title">${r.title}</div>
+        <div class="reason-text">${r.text}</div>
+      `;
+      gallery.appendChild(slide);
+
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (idx === 0 ? ' active' : '');
+      dots.appendChild(dot);
+    });
+
+    let startY = 0;
+    gallery.addEventListener('touchstart', e => startY = e.touches[0].clientY, {passive: true});
+    gallery.addEventListener('touchend', e => {
+      const diff = startY - e.changedTouches[0].clientY;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) nextSlide();
+        else prevSlide();
+      }
+    });
+
+    gallery.addEventListener('click', nextSlide);
+  }
+
+  function nextSlide() {
+    if (currentSlide < reasons.length - 1) {
+      currentSlide++;
+      updateSlides();
+    } else {
+      document.getElementById('to-game').classList.add('show');
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) {
+      currentSlide--;
+      updateSlides();
+    }
+  }
+
+  function updateSlides() {
+    document.querySelectorAll('.slide').forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    if (currentSlide === reasons.length - 1) {
+      document.getElementById('to-game').classList.add('show');
+    }
+  }
+
+  document.getElementById('to-game').addEventListener('click', () => {
+    document.getElementById('gallery-screen').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    showGameStep();
+  });
+
+  function showGameStep() {
+    document.getElementById('game-content').style.display = 'block';
+    document.querySelectorAll('.songs-section').forEach(s => s.classList.remove('show'));
+    document.getElementById('final').classList.remove('show');
+
+    document.getElementById('game-card').innerHTML = `
+      <h3>¿Qué quieres escuchar ahora?</h3>
+      <div class="options">
+        <button class="option-btn" onclick="showSongs(1)">Las que más me recuerdan a ti</button>
+        <button class="option-btn" onclick="showSongs(2)">Canciones suaves para abrazarnos</button>
+        <button class="option-btn" onclick="showSongs(3)">Canciones intensas de corazón</button>
+      </div>
+    `;
+  }
+
+  function showSongs(num) {
+    document.getElementById('game-content').style.display = 'none';
+    document.getElementById('songs-' + num).classList.add('show');
+  }
+
+  function backToGame() {
+    document.querySelectorAll('.songs-section').forEach(s => s.classList.remove('show'));
+    document.getElementById('game-content').style.display = 'block';
+  }
+
+  function openSong(query) {
+    window.open('https://www.youtube.com/results?search_query=' + encodeURIComponent(query), '_blank');
+  }
+</script>
+</body>
+</html>
